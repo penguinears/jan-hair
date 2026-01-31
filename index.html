@@ -15,9 +15,7 @@
     --border: #ddd;
   }
 
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
 
   body {
     margin: 0;
@@ -49,7 +47,6 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
     flex-wrap: wrap;
   }
 
@@ -57,7 +54,6 @@
     font-weight: 900;
     font-size: 1.3rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
 
   .toolbar {
@@ -74,33 +70,23 @@
     font-size: 0.9rem;
     cursor: pointer;
     font-weight: 700;
-    transition: background 0.15s ease;
   }
 
-  button:hover {
-    background: var(--accent);
-    color: #fff;
-  }
+  button:hover { background: var(--accent); color: #fff; }
+  button.active { background: var(--accent); color: #fff; }
 
-  button.active {
-    background: var(--accent);
-    color: #fff;
-  }
-
-  .color-picker-wrapper {
+  .color-picker-wrapper,
+  .size-wrapper {
     border: 2px solid var(--border);
     padding: 4px 10px;
+    background: white;
     display: flex;
     align-items: center;
     gap: 6px;
-    background: white;
   }
 
-  .color-picker-wrapper input[type="color"] {
-    border: none;
-    width: 28px;
-    height: 28px;
-    cursor: pointer;
+  .size-wrapper input {
+    width: 80px;
   }
 
   .main {
@@ -141,22 +127,10 @@
     height: 100%;
   }
 
-  .hint {
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-top: 6px;
-  }
-
-  /* Hair Transplants Panel */
   .wardrobe-panel {
     background: white;
     border: 3px solid var(--border);
     padding: 10px;
-  }
-
-  .wardrobe-title {
-    font-weight: 700;
-    font-size: 1rem;
   }
 
   .wardrobe-grid {
@@ -178,44 +152,30 @@
     color: #fff;
   }
 
-  .wardrobe-item img {
-    width: 100%;
-    display: block;
-  }
-
-  /* Intro overlay */
-  .intro-overlay {
+  /* Confetti */
+  .confetti {
     position: fixed;
-    inset: 0;
-    background: white;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 20;
-    animation: intro-in 0.8s ease-out forwards;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 9999;
   }
 
-  .intro-title {
-    font-size: 2rem;
-    font-weight: 900;
-    margin-bottom: 16px;
+  .confetti-piece {
+    position: absolute;
+    width: 8px;
+    height: 14px;
+    background: red;
+    animation: fall 1.5s linear forwards;
   }
 
-  .intro-img-wrapper {
-    width: 350px;
-    border: 3px solid var(--border);
-  }
-
-  .intro-overlay.fade-out {
-    animation: intro-out 1s ease-in forwards;
-  }
-
-  @keyframes intro-out {
+  @keyframes fall {
     to {
+      transform: translateY(100vh) rotate(360deg);
       opacity: 0;
-      transform: translateY(-10px);
-      visibility: hidden;
     }
   }
 </style>
@@ -223,9 +183,12 @@
 <body>
 
 <!-- INTRO -->
-<div class="intro-overlay" id="intro">
-  <div class="intro-title">JAN HAIRCUT GAME</div>
-  <div class="intro-img-wrapper">
+<div class="intro-overlay" id="intro" style="
+  position:fixed; inset:0; background:white; display:flex;
+  flex-direction:column; align-items:center; justify-content:center;
+  z-index:20; animation:intro-in 0.8s ease-out forwards;">
+  <div style="font-size:2rem; font-weight:900; margin-bottom:16px;">JAN HAIRCUT GAME</div>
+  <div style="width:350px; border:3px solid #ddd;">
     <img src="https://lh3.googleusercontent.com/sitesv/APaQ0SSptOdo8ffZGsvubxmix2OHyLjPqXXZZ-_HpcSnnoyVzb0NdonMQPGwHSgHNL7gw2nlJMflovwgKN5rUsZKYywi33GtQiuDHFUv5MwSx3rpCAOmYpOAkDZ9OIxJSM7S9dCXcUIywDMkE2bfOCBSrOWQW-j8Cal4A-_ieblW9zRmNisf7eQup1I7w6jLS5hBQIYcCwapsmL9t8w1ORXpih98H3xLjz2FWhJF=w1280">
   </div>
 </div>
@@ -236,14 +199,20 @@
     <!-- HEADER -->
     <div class="header">
       <div class="title">Jan Haircut Game</div>
+
       <div class="toolbar">
-        <button id="brushBtn" class="active">Plant Hair</button>
+        <button id="brushBtn" class="active">Hair Cream</button>
         <button id="shaverBtn">Razer</button>
         <button id="modeBtn">Mode: Hair</button>
 
         <div class="color-picker-wrapper">
           <span>Colour</span>
           <input type="color" id="colorPicker" value="#000000">
+        </div>
+
+        <div class="size-wrapper">
+          <span>Size</span>
+          <input type="range" id="sizePicker" min="2" max="40" value="6">
         </div>
 
         <button id="saveBtn">Save</button>
@@ -263,27 +232,28 @@
             <canvas id="hairCanvas"></canvas>
           </div>
         </div>
-        <div class="hint">
-          Use <strong>Plant Hair</strong> to draw. Use <strong>Razer</strong> to erase. Save your creations in <strong>Hair Transplants</strong>.
-        </div>
       </div>
 
       <!-- HAIR TRANSPLANTS -->
       <div class="wardrobe-panel" id="wardrobePanel" style="display:none;">
         <div class="wardrobe-title">Hair Transplants</div>
         <div class="wardrobe-grid" id="wardrobeGrid"></div>
-        <div class="wardrobe-empty" id="wardrobeEmpty">No saved styles yet.</div>
+        <div id="wardrobeEmpty">No saved styles yet.</div>
       </div>
 
     </div>
   </div>
 </div>
 
+<div class="confetti" id="confetti"></div>
+
 <script>
   /* INTRO FADE */
   window.addEventListener("load", () => {
-    const intro = document.getElementById("intro");
-    setTimeout(() => intro.classList.add("fade-out"), 1500);
+    setTimeout(() => {
+      document.getElementById("intro").style.opacity = "0";
+      setTimeout(() => document.getElementById("intro").remove(), 800);
+    }, 1500);
   });
 
   const canvas = document.getElementById("hairCanvas");
@@ -294,6 +264,7 @@
   const shaverBtn = document.getElementById("shaverBtn");
   const modeBtn = document.getElementById("modeBtn");
   const colorPicker = document.getElementById("colorPicker");
+  const sizePicker = document.getElementById("sizePicker");
   const saveBtn = document.getElementById("saveBtn");
   const wardrobeToggleBtn = document.getElementById("wardrobeToggleBtn");
   const wardrobePanel = document.getElementById("wardrobePanel");
@@ -301,12 +272,11 @@
   const wardrobeEmpty = document.getElementById("wardrobeEmpty");
 
   let tool = "brush";
-  let modeIndex = 0;
-  const modes = ["Hair", "Mustache", "Beard"];
+  let brushSize = 6;
+  let brushColor = "#000000";
   let isDrawing = false;
   let lastX = 0;
   let lastY = 0;
-  let brushColor = colorPicker.value;
   let savedStyles = [];
 
   function resizeCanvas() {
@@ -317,10 +287,6 @@
     canvas.style.width = rect.width + "px";
     canvas.style.height = rect.height + "px";
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = brushColor;
   }
 
   window.addEventListener("resize", resizeCanvas);
@@ -343,10 +309,10 @@
     if (tool === "brush") {
       ctx.globalCompositeOperation = "source-over";
       ctx.strokeStyle = brushColor;
-      ctx.lineWidth = 6;
+      ctx.lineWidth = brushSize;
     } else {
       ctx.globalCompositeOperation = "destination-out";
-      ctx.lineWidth = 14;
+      ctx.lineWidth = brushSize * 2;
     }
   }
 
@@ -390,20 +356,15 @@
     brushBtn.classList.remove("active");
   });
 
-  modeBtn.addEventListener("click", () => {
-    modeIndex = (modeIndex + 1) % modes.length;
-    modeBtn.textContent = "Mode: " + modes[modeIndex];
-  });
+  colorPicker.addEventListener("input", e => brushColor = e.target.value);
+  sizePicker.addEventListener("input", e => brushSize = e.target.value);
 
-  colorPicker.addEventListener("input", e => {
-    brushColor = e.target.value;
-  });
-
-  /* SAVE */
+  /* SAVE + CONFETTI */
   saveBtn.addEventListener("click", () => {
     const data = canvas.toDataURL("image/png");
     savedStyles.push(data);
     updateWardrobe();
+    launchConfetti();
   });
 
   wardrobeToggleBtn.addEventListener("click", () => {
@@ -441,6 +402,27 @@
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     };
     img.src = url;
+  }
+
+  /* CONFETTI */
+  function launchConfetti() {
+    const container = document.getElementById("confetti");
+
+    for (let i = 0; i < 80; i++) {
+      const piece = document.createElement("div");
+      piece.className = "confetti-piece";
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.background = randomColor();
+      piece.style.animationDelay = Math.random() * 0.3 + "s";
+      container.appendChild(piece);
+
+      setTimeout(() => piece.remove(), 1500);
+    }
+  }
+
+  function randomColor() {
+    const colors = ["#ffb347", "#ff6961", "#77dd77", "#aec6cf", "#fdfd96"];
+    return colors[Math.floor(Math.random() * colors.length)];
   }
 </script>
 
