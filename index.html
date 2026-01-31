@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Jan Haircut Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f5f5f5;
+    --accent: #ffb347;
+    --accent-dark: #e6952f;
+    --text: #333;
+    --muted: #777;
+    --border: #ddd;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Trebuchet MS", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 1100px;
+    padding: 16px;
+  }
+
+  .shell {
+    background: var(--panel);
+    border: 3px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-weight: 900;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  button {
+    border: 2px solid var(--border);
+    background: white;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.15s ease;
+  }
+
+  button:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .color-picker-wrapper {
+    border: 2px solid var(--border);
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+  }
+
+  .color-picker-wrapper input[type="color"] {
+    border: none;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr;
+    gap: 14px;
+  }
+
+  .editor-panel {
+    background: white;
+    border: 3px solid var(--border);
+    padding: 12px;
+  }
+
+  .canvas-wrapper {
+    border: 3px solid var(--border);
+    background: #fafafa;
+    padding: 10px;
+  }
+
+  .canvas-inner {
+    position: relative;
+    width: 100%;
+    background: white;
+    border: 2px dashed var(--border);
+  }
+
+  .jan-img {
+    width: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hint {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* Hair Transplants Panel */
+  .wardrobe-panel {
+    background: white;
+    border: 3px solid var(--border);
+    padding: 10px;
+  }
+
+  .wardrobe-title {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .wardrobe-grid {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+  }
+
+  .wardrobe-item {
+    border: 2px solid var(--border);
+    padding: 6px;
+    cursor: pointer;
+    background: #fff;
+  }
+
+  .wardrobe-item:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .wardrobe-item img {
+    width: 100%;
+    display: block;
+  }
+
+  /* Intro overlay */
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    animation: intro-in 0.8s ease-out forwards;
+  }
+
+  .intro-title {
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 16px;
+  }
+
+  .intro-img-wrapper {
+    width: 350px;
+    border: 3px solid var(--border);
+  }
+
+  .intro-overlay.fade-out {
+    animation: intro-out 1s ease-in forwards;
+  }
+
+  @keyframes intro-out {
+    to {
+      opacity: 0;
+      transform: translateY(-10px);
+      visibility: hidden;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div class="intro-overlay" id="intro">
+  <div class="intro-title">JAN HAIRCUT GAME</div>
+  <div class="intro-img-wrapper">
+    <img src="https://lh3.googleusercontent.com/sitesv/APaQ0SSptOdo8ffZGsvubxmix2OHyLjPqXXZZ-_HpcSnnoyVzb0NdonMQPGwHSgHNL7gw2nlJMflovwgKN5rUsZKYywi33GtQiuDHFUv5MwSx3rpCAOmYpOAkDZ9OIxJSM7S9dCXcUIywDMkE2bfOCBSrOWQW-j8Cal4A-_ieblW9zRmNisf7eQup1I7w6jLS5hBQIYcCwapsmL9t8w1ORXpih98H3xLjz2FWhJF=w1280">
+  </div>
+</div>
+
+<div class="app">
+  <div class="shell">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="title">Jan Haircut Game</div>
+      <div class="toolbar">
+        <button id="brushBtn" class="active">Plant Hair</button>
+        <button id="shaverBtn">Razer</button>
+        <button id="modeBtn">Mode: Hair</button>
+
+        <div class="color-picker-wrapper">
+          <span>Colour</span>
+          <input type="color" id="colorPicker" value="#000000">
+        </div>
+
+        <button id="saveBtn">Save</button>
+        <button id="wardrobeToggleBtn">Hair Transplants</button>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- EDITOR -->
+      <div class="editor-panel">
+        <div class="canvas-wrapper">
+          <div class="canvas-inner" id="canvasContainer">
+            <img class="jan-img" id="janImage"
+              src="https://lh3.googleusercontent.com/sitesv/APaQ0SSptOdo8ffZGsvubxmix2OHyLjPqXXZZ-_HpcSnnoyVzb0NdonMQPGwHSgHNL7gw2nlJMflovwgKN5rUsZKYywi33GtQiuDHFUv5MwSx3rpCAOmYpOAkDZ9OIxJSM7S9dCXcUIywDMkE2bfOCBSrOWQW-j8Cal4A-_ieblW9zRmNisf7eQup1I7w6jLS5hBQIYcCwapsmL9t8w1ORXpih98H3xLjz2FWhJF=w1280">
+            <canvas id="hairCanvas"></canvas>
+          </div>
+        </div>
+        <div class="hint">
+          Use <strong>Plant Hair</strong> to draw. Use <strong>Razer</strong> to erase. Save your creations in <strong>Hair Transplants</strong>.
+        </div>
+      </div>
+
+      <!-- HAIR TRANSPLANTS -->
+      <div class="wardrobe-panel" id="wardrobePanel" style="display:none;">
+        <div class="wardrobe-title">Hair Transplants</div>
+        <div class="wardrobe-grid" id="wardrobeGrid"></div>
+        <div class="wardrobe-empty" id="wardrobeEmpty">No saved styles yet.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  /* INTRO FADE */
+  window.addEventListener("load", () => {
+    const intro = document.getElementById("intro");
+    setTimeout(() => intro.classList.add("fade-out"), 1500);
+  });
+
+  const canvas = document.getElementById("hairCanvas");
+  const container = document.getElementById("canvasContainer");
+  const ctx = canvas.getContext("2d");
+
+  const brushBtn = document.getElementById("brushBtn");
+  const shaverBtn = document.getElementById("shaverBtn");
+  const modeBtn = document.getElementById("modeBtn");
+  const colorPicker = document.getElementById("colorPicker");
+  const saveBtn = document.getElementById("saveBtn");
+  const wardrobeToggleBtn = document.getElementById("wardrobeToggleBtn");
+  const wardrobePanel = document.getElementById("wardrobePanel");
+  const wardrobeGrid = document.getElementById("wardrobeGrid");
+  const wardrobeEmpty = document.getElementById("wardrobeEmpty");
+
+  let tool = "brush";
+  let modeIndex = 0;
+  const modes = ["Hair", "Mustache", "Beard"];
+  let isDrawing = false;
+  let lastX = 0;
+  let lastY = 0;
+  let brushColor = colorPicker.value;
+  let savedStyles = [];
+
+  function resizeCanvas() {
+    const rect = container.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = rect.width * ratio;
+    canvas.height = rect.height * ratio;
+    canvas.style.width = rect.width + "px";
+    canvas.style.height = rect.height + "px";
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = brushColor;
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("load", resizeCanvas);
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+    return { x, y };
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    isDrawing = true;
+    const pos = getPos(e);
+    lastX = pos.x;
+    lastY = pos.y;
+
+    if (tool === "brush") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = brushColor;
+      ctx.lineWidth = 6;
+    } else {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 14;
+    }
+  }
+
+  function draw(e) {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const pos = getPos(e);
+
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+
+    lastX = pos.x;
+    lastY = pos.y;
+  }
+
+  function endDraw() {
+    isDrawing = false;
+  }
+
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mousemove", draw);
+  canvas.addEventListener("mouseup", endDraw);
+  canvas.addEventListener("mouseleave", endDraw);
+
+  canvas.addEventListener("touchstart", startDraw, { passive: false });
+  canvas.addEventListener("touchmove", draw, { passive: false });
+  canvas.addEventListener("touchend", endDraw, { passive: false });
+
+  /* TOOLBAR */
+  brushBtn.addEventListener("click", () => {
+    tool = "brush";
+    brushBtn.classList.add("active");
+    shaverBtn.classList.remove("active");
+  });
+
+  shaverBtn.addEventListener("click", () => {
+    tool = "shaver";
+    shaverBtn.classList.add("active");
+    brushBtn.classList.remove("active");
+  });
+
+  modeBtn.addEventListener("click", () => {
+    modeIndex = (modeIndex + 1) % modes.length;
+    modeBtn.textContent = "Mode: " + modes[modeIndex];
+  });
+
+  colorPicker.addEventListener("input", e => {
+    brushColor = e.target.value;
+  });
+
+  /* SAVE */
+  saveBtn.addEventListener("click", () => {
+    const data = canvas.toDataURL("image/png");
+    savedStyles.push(data);
+    updateWardrobe();
+  });
+
+  wardrobeToggleBtn.addEventListener("click", () => {
+    wardrobePanel.style.display =
+      wardrobePanel.style.display === "none" ? "block" : "none";
+  });
+
+  function updateWardrobe() {
+    wardrobeGrid.innerHTML = "";
+    if (savedStyles.length === 0) {
+      wardrobeEmpty.style.display = "block";
+      return;
+    }
+    wardrobeEmpty.style.display = "none";
+
+    savedStyles.forEach((url, i) => {
+      const item = document.createElement("div");
+      item.className = "wardrobe-item";
+
+      const img = document.createElement("img");
+      img.src = url;
+
+      item.appendChild(img);
+      item.addEventListener("click", () => equipStyle(url));
+
+      wardrobeGrid.appendChild(item);
+    });
+  }
+
+  function equipStyle(url) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    img.src = url;
+  }
+</script>
+
+</body>
+</html>
